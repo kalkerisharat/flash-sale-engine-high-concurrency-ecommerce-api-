@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # 1. The Source of Truth
+  mysql-db:
+    image: mysql:8.0
+    container_name: flash-sale-mysql
+    environment:
+      MYSQL_DATABASE: flash_sale_db
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: password
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # 2. The High-Speed Cache
+  redis-cache:
+    image: redis:7.0-alpine
+    container_name: flash-sale-redis
+    ports:
+      - "6379:6379"
+
+  # 3. The Message Broker (Waiting Line)
+  rabbitmq-broker:
+    # We use the 'management' tag so you get a nice visual UI in your browser
+    image: rabbitmq:3-management-alpine
+    container_name: flash-sale-rabbitmq
+    ports:
+      - "5672:5672"   # The port your Spring Boot app uses to talk to RabbitMQ
+      - "15672:15672" # The port for the web dashboard (Username: guest / Password: guest)
+
+volumes:
+  mysql_data:
