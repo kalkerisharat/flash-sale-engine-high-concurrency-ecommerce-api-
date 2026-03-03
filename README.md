@@ -1,3 +1,12 @@
+## 💻 Tech Stack
+
+![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2CA5E0?style=for-the-badge&logo=docker&logoColor=white)
+![Redis](https://img.shields.io/badge/redis-%23DD0031.svg?style=for-the-badge&logo=redis&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/Rabbitmq-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-005C84?style=for-the-badge&logo=mysql&logoColor=white)
+![Apache JMeter](https://img.shields.io/badge/Apache_JMeter-D22128?style=for-the-badge&logo=apachejmeter&logoColor=white)
 # High-Concurrency Flash Sale Engine 🚀
 
 An enterprise-grade, event-driven Spring Boot backend engineered to process massive e-commerce traffic spikes (e.g., Black Friday sales, Ticketmaster drops) without database race conditions, system crashes, or inventory overselling.
@@ -11,14 +20,6 @@ To achieve sub-millisecond inventory validation and 100% data integrity, this sy
 1. **The Fast Path (Redis + Lua):** Instead of hitting the slow relational database, incoming requests execute an atomic Lua script in a Redis cache. Redis acts as a single-threaded gatekeeper, ensuring inventory is checked and decremented instantly and safely without race conditions.
 2. **The Buffer (RabbitMQ):** Once Redis validates the stock, the order payload is pushed into a RabbitMQ message queue. The HTTP request is immediately terminated with a `200 OK`, keeping the REST Controller thin and latency extremely low.
 3. **Eventual Consistency (MySQL):** A background `@RabbitListener` worker pulls messages from the queue at a controlled pace, safely persisting the permanent `Order` records and updating the MySQL physical stock using **Optimistic Locking (`@Version`)** as a secondary failsafe.
-
-## 💻 Tech Stack
-* **Backend:** Java 17+, Spring Boot 4, Spring Data JPA, Spring AMQP
-* **Infrastructure:** Docker, Docker Compose
-* **Cache Layer:** Redis
-* **Message Broker:** RabbitMQ
-* **Database:** MySQL 8.0
-* **Performance Testing:** Apache JMeter
 
 ## 📊 Load Testing Results
 To validate the architecture's resilience, the API was subjected to an extreme load test using Apache JMeter, simulating a massive traffic spike on limited local hardware.
